@@ -1,0 +1,5 @@
+# Keep shell scripts and docs LF even on Windows (core.autocrlf=true otherwise rewrites them)
+*.sh text eol=lf
+*.md text eol=lf
+*.conf text eol=lf
+*.env text eol=lf

@@ -1,0 +1,11 @@
+# Runtime output / local artifacts
+*.log
+backups/
+xtrabackup_recovery/
+restore_work/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
