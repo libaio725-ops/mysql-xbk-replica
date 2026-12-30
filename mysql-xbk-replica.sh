@@ -264,7 +264,7 @@ format_cmd_masked() {
             out+=("$arg")
         fi
     done
-    printf '%s' "${out[*]}"
+    printf '%s' "${out[*]:-}"
 }
 
 # -----------------------------------------------------------------------------
@@ -1083,13 +1083,12 @@ cmd_backup() {
 
     check_source_repl_env "$ver"
 
-    local xbk_conn_args=() xbk_compress_args=()
+    local xbk_conn_args=()
     if [[ -n "${MYSQL_SOCKET:-}" && -S "$MYSQL_SOCKET" ]]; then
         xbk_conn_args=(--socket="$MYSQL_SOCKET")
     else
         xbk_conn_args=(--host="$MYSQL_HOST" --port="$MYSQL_PORT")
     fi
-    [[ "$compress_opt" == "on" ]] && xbk_compress_args=(--compress --compress-threads="$COMPRESS_THREADS")
 
     local ts
     ts=$(date '+%Y%m%d_%H%M%S')
@@ -1108,10 +1107,11 @@ cmd_backup() {
         --extra-lsndir="$BACKUP_DIR"
         --stream=xbstream
         --parallel="$PARALLEL"
-        "${xbk_compress_args[@]}"
-        --backup
-        --target-dir="$tmpdir"
     )
+    if [[ "$compress_opt" == "on" ]]; then
+        backup_cmd+=(--compress --compress-threads="$COMPRESS_THREADS")
+    fi
+    backup_cmd+=(--backup --target-dir="$tmpdir")
 
     if [[ "$DRY_RUN" -eq 1 ]]; then
         local backup_probe
